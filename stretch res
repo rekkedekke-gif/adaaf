@@ -1,0 +1,162 @@
+-- ================= STRETCH RES UI =================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+local lp = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "StretchResUI"
+gui.ResetOnSpawn = false
+gui.Parent = lp:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 260, 0, 120)
+frame.Position = UDim2.new(0.5, -130, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0,10)
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,35)
+title.BackgroundTransparency = 1
+title.Text = "Stretch Resolution"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.Parent = frame
+
+-- TEXTBOX
+local stretchBox = Instance.new("TextBox")
+stretchBox.Size = UDim2.new(0.55,0,0,35)
+stretchBox.Position = UDim2.new(0.05,0,0.45,0)
+stretchBox.BackgroundColor3 = Color3.fromRGB(15,15,15)
+stretchBox.TextColor3 = Color3.fromRGB(255,255,255)
+stretchBox.Font = Enum.Font.Gotham
+stretchBox.TextSize = 16
+stretchBox.Text = "1.0"
+stretchBox.Parent = frame
+
+local boxCorner = Instance.new("UICorner", stretchBox)
+boxCorner.CornerRadius = UDim.new(0,6)
+
+-- TOGGLE BUTTON
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(0.32,0,0,35)
+toggle.Position = UDim2.new(0.63,0,0.45,0)
+toggle.BackgroundColor3 = Color3.fromRGB(50,50,50)
+toggle.TextColor3 = Color3.fromRGB(255,90,90)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 16
+toggle.Text = "OFF"
+toggle.Parent = frame
+
+local toggleCorner = Instance.new("UICorner", toggle)
+toggleCorner.CornerRadius = UDim.new(0,6)
+
+-- SETTINGS
+local stretchEnabled = false
+local stretchValue = 1
+
+local stretchPresets = {
+
+    ["0.8"] = CFrame.new(
+        0,0,0,
+        1,0,0,
+        0,0.45,0,
+        0,0,1
+    ),
+
+    ["1.0"] = CFrame.new(
+        0,0,0,
+        1,0,0,
+        0,0.65,0,
+        0,0,1
+    ),
+
+    ["1.2"] = CFrame.new(
+        0,0,0,
+        1,0,0,
+        0,0.82,0,
+        0,0,1
+    ),
+
+    ["1.5"] = CFrame.new(
+        0,0,0,
+        1,0,0,
+        0,1.0,0,
+        0,0,1
+    ),
+}
+
+local currentStretch = stretchPresets["1.0"]
+
+-- TOGGLE
+toggle.MouseButton1Click:Connect(function()
+
+    stretchEnabled = not stretchEnabled
+
+    toggle.Text = stretchEnabled and "ON" or "OFF"
+
+    toggle.BackgroundColor3 =
+        stretchEnabled
+        and Color3.fromRGB(70,180,100)
+        or Color3.fromRGB(50,50,50)
+
+    toggle.TextColor3 =
+        stretchEnabled
+        and Color3.new(1,1,1)
+        or Color3.fromRGB(255,90,90)
+end)
+
+-- VALUE CHANGE
+stretchBox.FocusLost:Connect(function()
+
+    local num = tonumber(stretchBox.Text)
+
+    if num then
+
+        stretchValue = math.clamp(num, 0.8, 1.5)
+
+        local rounded =
+            string.format("%.1f", stretchValue)
+
+        currentStretch =
+            stretchPresets[rounded]
+            or stretchPresets["1.0"]
+    end
+end)
+
+-- CAMERA STRETCH LOOP
+RunService.RenderStepped:Connect(function()
+
+    if not stretchEnabled then
+        return
+    end
+
+    local cam = workspace.CurrentCamera
+
+    if cam and currentStretch then
+        cam.CFrame = cam.CFrame * currentStretch
+    end
+end)
+
+-- TOGGLE UI WITH RIGHTSHIFT
+UIS.InputBegan:Connect(function(input, gp)
+
+    if gp then return end
+
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        frame.Visible = not frame.Visible
+    end
+end)
+
+print("Stretch Res UI Loaded")
